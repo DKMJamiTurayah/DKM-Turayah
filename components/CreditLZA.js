@@ -4,7 +4,9 @@
 
 const PEMBUAT = "LZA Apps";
 const NAMA = "Lutfi";
-const LINK = "https://wa.me/6282318499690"; // ganti: nomor WA atau link galeri LZA
+const NOMOR = "6282318499690"; // nomor WA pembuat aplikasi (format 62, tanpa 0 / +)
+const PESAN = "Halo Mas Lutfi, saya lihat aplikasi DKM Masjid Jami Turayah dan tertarik membuat aplikasi seperti ini.";
+const LINK = `https://wa.me/${NOMOR}?text=${encodeURIComponent(PESAN)}`;
 
 export default function CreditLZA({ gelap = false }) {
   return (
