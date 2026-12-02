@@ -1,8 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { sb } from '@/lib/supabase';
-import { NAMA_DKM, keEmail } from '@/lib/util';
-import { Btn, Field, LogoMasjid, useApp } from './ui';
+import { NAMA_DKM, WA_ADMIN, keEmail } from '@/lib/util';
+import { Btn, Field, PassField, LogoMasjid, useApp } from './ui';
 import CreditLZA from './CreditLZA';
 
 export default function Login() {
@@ -30,6 +30,14 @@ export default function Login() {
     await a.muatSaya(data.user.id);
   };
 
+  const lupa = () => {
+    if (!WA_ADMIN) return a.toast('Nomor admin belum diatur. Hubungi pengurus langsung.', true);
+    const nama = f.user.trim() || (prompt('Username kamu:') || '').trim();
+    if (!nama) return;
+    const teks = `Assalamualaikum, saya ${nama} lupa password aplikasi DKM. Mohon dibantu reset ya.`;
+    window.open(`https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(teks)}`, '_blank');
+  };
+
   return (
     <div className="login"><div className="box">
       <div className="kepala"><div className="logo-bulat"><LogoMasjid size={44} /></div>
@@ -45,12 +53,13 @@ export default function Login() {
       </>}
       <Field id="lUser" label="Username" value={f.user} onChange={ubah('user')} autoComplete="username" autoCapitalize="none" placeholder="contoh: ahmad" />
       <form onSubmit={e => e.preventDefault()}>
-        <Field id="lPass" label="Password" type="password" value={f.pass} onChange={ubah('pass')}
+        <PassField id="lPass" label="Password" value={f.pass} onChange={ubah('pass')}
           autoComplete={mode === 'daftar' ? 'new-password' : 'current-password'}
           onKeyDown={e => { if (e.key === 'Enter') document.getElementById('lBtn')?.click(); }} />
       </form>
       <Btn id="lBtn" className="btn penuh" style={{ marginTop: 16 }} onClick={mode === 'daftar' ? daftar : masuk}>
         {mode === 'daftar' ? 'Daftar' : 'Masuk'}</Btn>
+      {mode === 'masuk' && <button type="button" className="btn sek penuh" style={{ marginTop: 8 }} onClick={lupa}>Lupa password? Hubungi Admin via WA</button>}
       {mode === 'daftar' && <p className="kecil" style={{ marginBottom: 0 }}>Setelah daftar, Admin / Ketua Umum akan mengatur jabatan Anda.</p>}
       <CreditLZA />
     </div></div>

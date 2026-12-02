@@ -67,3 +67,9 @@ Transaksi kas tidak bisa dihapus/diedit. Kalau salah, buat transaksi koreksi keb
 - `components/` — tiap menu: `Beranda`, `Pengajuan`, `Keropak`, `Iuran`, `Kas`, `Maklumat`, `Kelola`, `Akun`, `Login`
 - `lib/` — koneksi Supabase & fungsi bantu
 - `supabase/migrations/` — database & aturan alur
+
+## Reset password pengurus (Admin / Ketum)
+Pengurus tidak pakai email, jadi reset dilakukan manual:
+1. Di halaman login ada tombol **Lupa password? Hubungi Admin via WA** (butuh env `NEXT_PUBLIC_WA_ADMIN`, contoh `6281234567890`).
+2. Admin/Ketum buka **Kelola → Pengurus →** klik nama → **Reset Password** → isi password baru (atau Buat acak) → Reset → Kirim via WA.
+3. Wajib ada env **`SUPABASE_SERVICE_ROLE_KEY`** (Supabase → Settings → API → Secret keys) di Vercel, TANPA awalan `NEXT_PUBLIC_`. Redeploy setelah menambah env.

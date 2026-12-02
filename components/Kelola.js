@@ -64,6 +64,45 @@ function FormUser({ p }) {
     {!['admin', 'ketum'].includes(f.role) && <label className="f"><input type="checkbox" checked={f.mk} onChange={e => setF({ ...f, mk: e.target.checked })} /> Boleh membuat &amp; mengubah Maklumat Jumat</label>}
     <div className="kecil" style={{ marginTop: 8 }}><b>Hak akses:</b> Ketua Umum = approve pengajuan & kelola pengurus · Bendahara = cairkan dana, terima keropak & iuran, transaksi kas · Ketua Bidang = ajukan anggaran & konfirmasi terima · Petugas/Sekretaris = setor keropak & catat iuran · Admin = kelola pengurus. Maklumat Jumat dibuat oleh Admin, Ketum, dan pengurus yang dicentang. Semua pengurus bisa melihat laporan.</div>
     <div className="aksi"><Btn onClick={simpan}>Simpan</Btn></div>
+    {a.punya('admin', 'ketum') && p.id !== a.me.id && <ResetPassword p={p} />}
+  </>;
+}
+
+function ResetPassword({ p }) {
+  const a = useApp();
+  const [pw, setPw] = useState('');
+  const [hasil, setHasil] = useState(null);
+  const acak = () => { const h = 'abcdefghjkmnpqrstuvwxyz23456789'; setPw(Array.from({ length: 8 }, () => h[Math.floor(Math.random() * h.length)]).join('')); };
+  const reset = async () => {
+    if (pw.length < 6) return a.toast('Password minimal 6 karakter', true);
+    if (!confirm('Reset password ' + p.nama + '?')) return;
+    const { data: { session } } = await sb().auth.getSession();
+    const res = await fetch('/api/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session?.access_token },
+      body: JSON.stringify({ userId: p.id, newPassword: pw })
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || 'Gagal reset password');
+    setHasil(pw); setPw('');
+    a.toast('Password berhasil direset');
+  };
+  const hp = (p.no_hp || '').replace(/\D/g, '').replace(/^0/, '62');
+  return <>
+    <h3>Reset Password</h3>
+    <p className="kecil">Untuk pengurus yang lupa password. Isi password baru (atau klik Buat acak), lalu beritahu pengurus yang bersangkutan. Sarankan ganti sendiri lewat menu Akun setelah login.</p>
+    {hasil ? <div className="kartu">
+      <div className="kecil">Password baru untuk @{p.username}:</div>
+      <b style={{ fontSize: 20, letterSpacing: 1 }}>{hasil}</b>
+      <div className="aksi">
+        <button className="btn sek" onClick={() => navigator.clipboard?.writeText(hasil).then(() => a.toast('Disalin'))}>Salin</button>
+        {hp && <a className="btn" target="_blank" rel="noreferrer"
+          href={`https://wa.me/${hp}?text=${encodeURIComponent(`Assalamualaikum ${p.nama}, password aplikasi DKM sudah direset. Username: ${p.username}, password baru: ${hasil}. Setelah login, mohon ganti lewat menu Akun.`)}`}>Kirim via WA</a>}
+      </div>
+    </div> : <>
+      <Field id="rpPass" label="Password baru" value={pw} onChange={e => setPw(e.target.value)} autoComplete="off" autoCapitalize="none" />
+      <div className="aksi"><button className="btn sek" onClick={acak}>Buat acak</button><Btn className="btn merah-sek" onClick={reset}>Reset Password</Btn></div>
+    </>}
   </>;
 }
 

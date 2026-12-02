@@ -42,6 +42,16 @@ export function Field({ id, label, ...p }) {
   return <><label className="f" htmlFor={id}>{label}</label><input className="f" id={id} {...p} /></>;
 }
 
+// kolom password dengan opsi "Tampilkan password" (antisipasi salah ketik)
+export function PassField({ id, label, ...p }) {
+  const [lihat, setLihat] = useState(false);
+  return <>
+    <label className="f" htmlFor={id}>{label}</label>
+    <input className="f" id={id} {...p} type={lihat ? 'text' : 'password'} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+    <label className="f" style={{ fontSize: 13, marginTop: 4 }}><input type="checkbox" checked={lihat} onChange={e => setLihat(e.target.checked)} /> Tampilkan password</label>
+  </>;
+}
+
 export function InputRp({ id, label, value, onChange }) {
   return <>
     <label className="f" htmlFor={id}>{label}</label>

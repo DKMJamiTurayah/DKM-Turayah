@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { sb, rpc } from '@/lib/supabase';
 import { ROLE } from '@/lib/util';
-import { Btn, Field, useApp } from './ui';
+import { Btn, Field, PassField, useApp } from './ui';
 
 export default function Akun() {
   const a = useApp();
@@ -25,7 +25,7 @@ export default function Akun() {
     <Field id="pHp" label="No. HP" value={hp} onChange={e => setHp(e.target.value)} />
     <div className="aksi"><Btn onClick={simpan}>Simpan</Btn></div>
     <h3>Ganti Password</h3>
-    <Field id="pPass" label="Password baru" type="password" autoComplete="new-password" value={pass} onChange={e => setPass(e.target.value)} />
+    <PassField id="pPass" label="Password baru" autoComplete="new-password" value={pass} onChange={e => setPass(e.target.value)} />
     <div className="aksi"><Btn className="btn sek" onClick={ganti}>Ganti Password</Btn></div>
     <div className="aksi"><button className="btn merah-sek" onClick={() => { a.closeModal(); a.keluar(); }}>Keluar</button></div>
   </>;
