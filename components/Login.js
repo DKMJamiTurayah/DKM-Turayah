@@ -32,9 +32,11 @@ export default function Login() {
 
   const lupa = () => {
     if (!WA_ADMIN) return a.toast('Nomor admin belum diatur. Hubungi pengurus langsung.', true);
-    const nama = f.user.trim() || (prompt('Username kamu:') || '').trim();
-    if (!nama) return;
-    const teks = `Assalamualaikum, saya ${nama} lupa password aplikasi DKM. Mohon dibantu reset ya.`;
+    // tanpa prompt(): prompt membuat browser memblokir pop-up WhatsApp
+    const nama = f.user.trim();
+    const teks = nama
+      ? `Assalamualaikum, saya ${nama} lupa password aplikasi DKM. Mohon dibantu reset ya.`
+      : 'Assalamualaikum, saya lupa password aplikasi DKM. Nama / username saya: ';
     window.open(`https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(teks)}`, '_blank');
   };
 
