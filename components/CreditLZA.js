@@ -4,7 +4,7 @@
 
 const PEMBUAT = "LZA Apps";
 const NAMA = "Lutfi";
-const LINK = "https://wa.me/62xxxxxxxxxx"; // ganti: nomor WA atau link galeri LZA
+const LINK = "https://wa.me/6282318499690"; // ganti: nomor WA atau link galeri LZA
 
 export default function CreditLZA({ gelap = false }) {
   return (
