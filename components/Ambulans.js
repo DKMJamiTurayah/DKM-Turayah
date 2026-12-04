@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { sb, rpc, q } from '@/lib/supabase';
 import { hariIni, jam, rp, tgl } from '@/lib/util';
 import { Btn, Chips, Field, InputRp, Loading, useApp, useLoad } from './ui';
+import ServisPajak, { Peringatan, hitungPengingat } from './ServisAmbulans';
 
 // PEMINJAMAN: 4 tahap, tiap tahap diajukan lalu di-approve Ketum.
 const URUT = ['pemakai', 'tujuan', 'km_awal', 'uang_jalan'];
@@ -43,16 +44,18 @@ export default function Ambulans() {
   const a = useApp();
   const f = a.sub.ambulans || 'pinjam';
   const s = useLoad(async () => {
-    const [trips, tahap, tollRows, jasa, pos] = await Promise.all([
+    const [trips, tahap, tollRows, jasa, pos, servis, pajak] = await Promise.all([
       q(sb().from('ambulans_trip').select('*').order('id', { ascending: false }).limit(200)),
       q(sb().from('ambulans_tahap').select('*').limit(2000)),
       q(sb().from('ambulans_toll').select('*').order('id').limit(3000)),
       q(sb().from('kas').select('id,tanggal,jumlah,keterangan').eq('kategori', 'Jasa dari peminjam').order('id', { ascending: false }).limit(200)),
-      q(sb().from('pos_dana').select('id,nama,aktif,urutan').order('urutan'))
+      q(sb().from('pos_dana').select('id,nama,aktif,urutan').order('urutan')),
+      q(sb().from('ambulans_servis').select('*').order('id', { ascending: false }).limit(200)).catch(() => []),
+      q(sb().from('ambulans_pajak').select('*').order('id', { ascending: false }).limit(50)).catch(() => [])
     ]);
     const posAmb = pos.find(p => p.nama === 'Ambulans');
     const saldo = posAmb ? await rpc('saldo_pos', { p_pos: posAmb.id }) : null;
-    return { trips, tahap, tollRows, jasa, pos, saldo };
+    return { trips, tahap, tollRows, jasa, pos, saldo, servis, pajak };
   }, [a.refreshKey]);
 
   if (!s.data) return <Loading s={s} />;
@@ -60,6 +63,10 @@ export default function Ambulans() {
   const totalJasa = s.data.jasa.reduce((x, r) => x + +r.jumlah, 0);
   const tollDari = id => s.data.tollRows.filter(r => r.tahap_id === id);
   const adaDana = s.data.tahap.some(x => x.status === 'menunggu_dana');
+  const kmNow = Math.max(0,
+    ...s.data.tahap.filter(x => x.status === 'disetujui' && (x.jenis === 'pengembalian' || x.jenis === 'km_awal')).map(x => +x.angka || 0),
+    ...s.data.servis.map(x => +x.km || 0));
+  const pengingat = hitungPengingat(s.data.servis, s.data.pajak, kmNow);
 
   const aktif = s.data.trips.filter(t => t.status === 'berjalan');
   const daftarPinjam = aktif;                                                  // semua yang belum dikembalikan
@@ -82,7 +89,9 @@ export default function Ambulans() {
     {adaDana && a.punya('bendahara') && <div className="kartu"><b>Ada tahap menunggu dana</b>
       <div className="kecil">Saldo pos Ambulans tidak cukup. Buka tahap berlabel "Menunggu dana Bendahara" lalu pindahkan dana dari pos lain.</div></div>}
 
-    <Chips items={[['pinjam', 'Peminjaman'], ['kembali', 'Pengembalian'], ['riwayat', 'Selesai / Batal']]} value={f} onChange={k => a.setSub('ambulans', k)} />
+    <Peringatan items={pengingat} />
+
+    <Chips items={[['pinjam', 'Peminjaman'], ['kembali', 'Pengembalian'], ['riwayat', 'Selesai / Batal'], ['servis', 'Servis & Pajak']]} value={f} onChange={k => a.setSub('ambulans', k)} />
 
     {f === 'pinjam' && <>
       <div className="aksi"><button className="btn" onClick={() => a.openModal('Peminjaman Ambulans Baru', <FormTahap jenis="pemakai" />)}>+ Peminjaman Baru</button></div>
@@ -108,6 +117,8 @@ export default function Ambulans() {
       {daftarRiwayat.length ? daftarRiwayat.map(t => <KartuPinjam key={t.id} t={t} m={per[t.id] || {}} toll={tollDari((per[t.id] || {}).pengembalian?.id)} pos={s.data.pos} saldo={s.data.saldo} />)
         : <div className="kartu kosong">Belum ada yang selesai</div>}
     </>}
+
+    {f === 'servis' && <ServisPajak servis={s.data.servis} pajak={s.data.pajak} kmNow={kmNow} />}
   </>;
 }
 
