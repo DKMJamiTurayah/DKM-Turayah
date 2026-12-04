@@ -65,6 +65,8 @@ export default function Maklumat() {
 }
 
 export const bolehBuat = a => a.punya('admin', 'ketum') || !!a.me?.boleh_maklumat;
+// tombol Unduh Gambar & Bagikan ke WA: Admin, dan pengurus yang ditunjuk (boleh_maklumat)
+export const bolehUnduh = a => a.punya('admin') || !!a.me?.boleh_maklumat;
 
 function Editor({ awal, riwayat, tutup }) {
   const a = useApp();
@@ -196,8 +198,8 @@ function Editor({ awal, riwayat, tutup }) {
     </>}
     <div className="aksi" style={{ marginTop: boleh ? 0 : 10, marginBottom: 10 }}>
       {boleh && <Btn className="btn sek" onClick={() => simpan()}>Simpan</Btn>}
-      {a.punya('admin') && <Btn onClick={unduh} disabled={!lap.data}>Unduh Gambar</Btn>}
-      {a.punya('admin') && <Btn className="btn emas" onClick={bagikan} disabled={!lap.data}>Bagikan ke WA</Btn>}
+      {bolehUnduh(a) && <Btn onClick={unduh} disabled={!lap.data}>Unduh Gambar</Btn>}
+      {bolehUnduh(a) && <Btn className="btn emas" onClick={bagikan} disabled={!lap.data}>Bagikan ke WA</Btn>}
     </div>
 
     <h3>Pratinjau</h3>
