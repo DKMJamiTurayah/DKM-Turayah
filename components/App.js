@@ -19,10 +19,11 @@ import Zakat from './Zakat';
 import Qurban from './Qurban';
 import Inventaris from './Inventaris';
 import InfoBerjalan from './InfoBerjalan';
+import Taklim from './Taklim';
 import { SemuaMenu } from './MenuGrid';
 import Laporan, { IK_LAPORAN } from './Laporan';
 
-const HALAMAN = { beranda: Beranda, jadwal: Jadwal, pengajuan: Pengajuan, keropak: Keropak, iuran: Iuran, kas: Kas, laporan: Laporan, intransit: Intransit, ambulans: Ambulans, maklumat: Maklumat, zakat: Zakat, qurban: Qurban, inventaris: Inventaris, kelola: Kelola };
+const HALAMAN = { beranda: Beranda, jadwal: Jadwal, pengajuan: Pengajuan, keropak: Keropak, iuran: Iuran, kas: Kas, laporan: Laporan, intransit: Intransit, ambulans: Ambulans, maklumat: Maklumat, taklim: Taklim, zakat: Zakat, qurban: Qurban, inventaris: Inventaris, kelola: Kelola };
 
 // daftar tugas yang menunggu tindakan user ini (dipakai di beranda & badge menu)
 // auto logout: keluar sendiri kalau tidak ada aktivitas selama 15 menit
@@ -188,7 +189,7 @@ export default function App() {
   }, [status, me?.id, kirimPing]);
   useEffect(() => { halRef.current = hal; kirimPing(); }, [hal, kirimPing]);
   const UTAMA = ['beranda', 'kas', 'iuran', 'laporan'];
-  const menu = [['beranda', 'Beranda'], ['jadwal', 'Jadwal'], ['pengajuan', 'Pengajuan'], ['keropak', 'Keropak'], ['iuran', 'Iuran'], ['kas', 'Kas'], ['laporan', 'Laporan'], ['intransit', 'Intransit'], ['ambulans', 'Ambulans'], ['maklumat', 'Maklumat'], ['zakat', 'Zakat'], ['qurban', 'Qurban'], ['inventaris', 'Inventaris']];
+  const menu = [['beranda', 'Beranda'], ['jadwal', 'Jadwal'], ['pengajuan', 'Pengajuan'], ['keropak', 'Keropak'], ['iuran', 'Iuran'], ['kas', 'Kas'], ['laporan', 'Laporan'], ['intransit', 'Intransit'], ['ambulans', 'Ambulans'], ['maklumat', 'Maklumat'], ['taklim', 'Taklim'], ['zakat', 'Zakat'], ['qurban', 'Qurban'], ['inventaris', 'Inventaris']];
   if (punya('admin', 'ketum')) menu.push(['kelola', 'Kelola']);
   // menu Ambulans hanya untuk yang punya akses pos Ambulans
   if (akses && !akses.penuh && !akses.nama.some(n => n.includes('ambulans'))) { const i = menu.findIndex(m => m[0] === 'ambulans'); if (i >= 0) menu.splice(i, 1); }
