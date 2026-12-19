@@ -4,13 +4,14 @@ import { IK_LAPORAN } from './Laporan';
 import { IK_TAKLIM } from './Taklim';
 import { IK_MUTIARA } from './Mutiara';
 import { IK_PUSTAKA } from './Pustaka';
+import { IK_CELENGAN } from './Celengan';
 
-const WARNA = { keropak: 'c1', maklumat: 'c2', taklim: 'c1', mutiara: 'c2', pustaka: 'c3', zakat: 'c1', iuran: 'c3', pengajuan: 'c4', ambulans: 'c2', laporan: 'c3', kas: 'c1', jadwal: 'c1', intransit: 'c3', qurban: 'c4', inventaris: 'c3', kelola: 'c4' };
-const LABEL = { keropak: 'Keropak', maklumat: 'Maklumat', taklim: 'Taklim', mutiara: 'Poster Harian', pustaka: 'Pustaka', zakat: 'Zakat', iuran: 'Iuran', pengajuan: 'Pengajuan', ambulans: 'Ambulans', laporan: 'Laporan', kas: 'Kas', jadwal: 'Jadwal', intransit: 'Intransit', qurban: 'Qurban', inventaris: 'Inventaris', kelola: 'Kelola' };
+const WARNA = { keropak: 'c1', maklumat: 'c2', taklim: 'c1', mutiara: 'c2', pustaka: 'c3', celengan: 'c4', zakat: 'c1', iuran: 'c3', pengajuan: 'c4', ambulans: 'c2', laporan: 'c3', kas: 'c1', jadwal: 'c1', intransit: 'c3', qurban: 'c4', inventaris: 'c3', kelola: 'c4' };
+const LABEL = { keropak: 'Keropak', maklumat: 'Maklumat', taklim: 'Taklim', mutiara: 'Poster Harian', pustaka: 'Pustaka', celengan: 'Celengan', zakat: 'Zakat', iuran: 'Iuran', pengajuan: 'Pengajuan', ambulans: 'Ambulans', laporan: 'Laporan', kas: 'Kas', jadwal: 'Jadwal', intransit: 'Intransit', qurban: 'Qurban', inventaris: 'Inventaris', kelola: 'Kelola' };
 
 export function Ikon({ k }) {
   if (k === 'maklumat') return <span className="emo">📒</span>;
-  return <span dangerouslySetInnerHTML={{ __html: k === 'laporan' ? IK_LAPORAN : k === 'taklim' ? IK_TAKLIM : k === 'mutiara' ? IK_MUTIARA : k === 'pustaka' ? IK_PUSTAKA : IK[k] }} style={{ display: 'contents' }} />;
+  return <span dangerouslySetInnerHTML={{ __html: k === 'laporan' ? IK_LAPORAN : k === 'taklim' ? IK_TAKLIM : k === 'mutiara' ? IK_MUTIARA : k === 'pustaka' ? IK_PUSTAKA : k === 'celengan' ? IK_CELENGAN : IK[k] }} style={{ display: 'contents' }} />;
 }
 
 function Tile({ k, label, onClick, badge }) {
@@ -28,7 +29,7 @@ export function SemuaMenu() {
   const ada = k => a.menu.some(m => m[0] === k);
   const grup = [
     ['Keuangan', ['kas', 'pengajuan', 'intransit', 'laporan', 'keropak', 'iuran', 'zakat', 'ambulans']],
-    ['Kegiatan & Info', ['maklumat', 'taklim', 'mutiara', 'pustaka', 'jadwal', 'qurban', 'inventaris']],
+    ['Kegiatan & Info', ['maklumat', 'celengan', 'taklim', 'mutiara', 'pustaka', 'jadwal', 'qurban', 'inventaris']],
     ['Admin', ['kelola']]
   ];
   const buka = k => { a.closeModal(); a.go(k); };
