@@ -190,6 +190,32 @@ export default function App() {
     return () => { hidup = false; sesiRef.current = null; clearInterval(iv); };
   }, [status, me?.id, kirimPing]);
   useEffect(() => { halRef.current = hal; kirimPing(); }, [hal, kirimPing]);
+
+  // Tombol "kembali" HP: tutup jendela / kembali ke halaman sebelumnya, bukan langsung keluar aplikasi.
+  // Caranya: selalu ada 1 "penjaga" di riwayat browser; setiap tombol kembali ditekan, penjaga dipasang lagi.
+  const riwayat = useRef([]);          // halaman-halaman sebelumnya
+  const modalRef = useRef(null);
+  useEffect(() => { modalRef.current = modal; }, [modal]);
+  useEffect(() => {
+    if (status !== 'ok') return;
+    let siapKeluar = null;
+    const jaga = () => history.pushState({ dkm: 1 }, '');
+    jaga();
+    const onBack = () => {
+      if (siapKeluar) return;                                   // tekan kedua → biarkan keluar
+      if (modalRef.current) { setModal(null); return jaga(); }
+      const tbl = [...document.querySelectorAll('#hal button')].find(b => /^\s*‹\s*Kembali/.test(b.textContent));
+      if (tbl) { tbl.click(); return jaga(); }                  // sub-halaman (poster, pembaca buku, dll)
+      if (halRef.current !== 'beranda') {
+        const prev = riwayat.current.pop() || 'beranda';
+        setHal(prev); window.scrollTo(0, 0); return jaga();
+      }
+      toast('Tekan kembali sekali lagi untuk keluar');
+      siapKeluar = setTimeout(() => { siapKeluar = null; jaga(); }, 2000);
+    };
+    window.addEventListener('popstate', onBack);
+    return () => { window.removeEventListener('popstate', onBack); clearTimeout(siapKeluar); };
+  }, [status, toast]);
   const UTAMA = ['beranda', 'kas', 'iuran', 'laporan'];
   const menu = [['beranda', 'Beranda'], ['jadwal', 'Jadwal'], ['pengajuan', 'Pengajuan'], ['keropak', 'Keropak'], ['iuran', 'Iuran'], ['kas', 'Kas'], ['laporan', 'Laporan'], ['intransit', 'Intransit'], ['ambulans', 'Ambulans'], ['maklumat', 'Maklumat'], ['taklim', 'Taklim'], ['mutiara', 'Poster Harian'], ['pustaka', 'Pustaka'], ['zakat', 'Zakat'], ['qurban', 'Qurban'], ['inventaris', 'Inventaris']];
   if (punya('admin', 'ketum')) menu.push(['kelola', 'Kelola']);
@@ -205,7 +231,7 @@ export default function App() {
     closeModal: () => setModal(null),
     refresh: () => setRK(k => k + 1),
     setSub: (h, v) => setSubS(x => ({ ...x, [h]: v })),
-    go: (h, s) => { if (s !== undefined) setSubS(x => ({ ...x, [h]: s })); setHal(h); window.scrollTo(0, 0); }
+    go: (h, s) => { if (s !== undefined) setSubS(x => ({ ...x, [h]: s })); if (h !== halRef.current) { riwayat.current.push(halRef.current); if (riwayat.current.length > 20) riwayat.current.shift(); } if (h === 'beranda') riwayat.current = []; setHal(h); window.scrollTo(0, 0); }
   };
 
   let isi;
